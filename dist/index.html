@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TDA Z — Hệ thống giám sát và bảo mật nâng cao với giao diện Dark Cyberpunk." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#05030d" />
+  <title>TDA Z | Cyber Security Dashboard</title>
+  <script type="module" crossorigin src="/assets/index-DrRLUsIM.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Db8RNBEU.css">
+</head>
+<body>
+
+  <!-- Background Matrix Rain Canvas -->
+  <canvas id="matrix-canvas" aria-hidden="true"></canvas>
+
+  <!-- ─── LOADING SCREEN ─────────────────────────────────────────── -->
+  <div id="loader" class="loading-screen" role="status" aria-label="Đang khởi động hệ thống">
+    <div class="loading-logo">TDA Z</div>
+    <div class="loading-subtitle">SECURE CYBER DASHBOARD</div>
+    <div class="loading-bar">
+      <div class="loading-progress"></div>
+    </div>
+    <div class="loading-status">INITIALIZING SYSTEM...</div>
+  </div>
+
+  <!-- ─── AUTHENTICATION ─────────────────────────────────────────── -->
+  <div id="auth-section" class="auth-wrapper" role="main">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-badge">TDA Z SECURE ACCESS</div>
+        <h1 class="auth-title">TDA <span style="color:var(--neon-cyan)">Z</span></h1>
+        <div class="auth-subtitle">IDENTIFICATION REQUIRED</div>
+      </div>
+
+      <form id="login-form" autocomplete="off" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="username">
+            <span class="label-icon">◈</span> Operator Username
+          </label>
+          <input
+            type="text"
+            id="username"
+            class="cyber-input"
+            placeholder="Mật danh..."
+            maxlength="30"
+            autocomplete="off"
+            spellcheck="false"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">
+            <span class="label-icon">◈</span> Security Password
+          </label>
+          <input
+            type="password"
+            id="password"
+            class="cyber-input"
+            placeholder="••••••••••"
+            maxlength="50"
+            autocomplete="new-password"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn-cyber" id="login-btn">
+          ▶ SUBMIT CREDENTIALS
+        </button>
+      </form>
+
+      <div id="auth-error-msg" class="auth-error" role="alert" aria-live="assertive"></div>
+    </div>
+  </div>
+
+  <!-- ─── MAIN DASHBOARD ─────────────────────────────────────────── -->
+  <main id="dashboard-section" class="dashboard-container" role="main" style="display:none;">
+
+    <!-- HEADER -->
+    <header class="dash-header">
+      <div class="dash-title-group">
+        <h1 class="dash-title">TDA <span>Z</span> PANEL</h1>
+        <div class="dash-status-indicator" role="status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>SYSTEM SECURE &amp; ONLINE</span>
+        </div>
+      </div>
+
+      <div class="dash-user-info">
+        <button id="sound-toggle" class="sound-toggle-btn" aria-label="Toggle sound effects">
+          🔊 SFX ON
+        </button>
+        <div class="user-tag" id="user-display">OPERATOR: —</div>
+        <button id="logout-btn" class="btn-logout" aria-label="Đăng xuất">
+          ⏻ LOGOUT
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT GRID -->
+    <div class="dash-content-grid">
+
+      <!-- LEFT COLUMN -->
+      <div class="left-column">
+
+        <!-- SYSTEM METRICS -->
+        <section class="cyber-panel" aria-labelledby="metrics-title">
+          <div class="panel-header">
+            <h2 id="metrics-title" class="panel-title">SYSTEM MONITOR METRICS</h2>
+            <span class="panel-badge" id="metrics-clock">--:--:--</span>
+          </div>
+          <div class="stats-cards-row">
+            <div class="stat-metric-card">
+              <span class="metric-label">CPU Usage</span>
+              <span id="metric-cpu" class="metric-value">—</span>
+              <div class="metric-chart-bar"><div id="chart-cpu" class="metric-chart-fill"></div></div>
+              <span class="metric-trend" id="trend-cpu">Collecting...</span>
+            </div>
+            <div class="stat-metric-card">
+              <span class="metric-label">RAM Allocated</span>
+              <span id="metric-ram" class="metric-value">—</span>
+              <div class="metric-chart-bar"><div id="chart-ram" class="metric-chart-fill"></div></div>
+              <span class="metric-trend" id="trend-ram">Collecting...</span>
+            </div>
+            <div class="stat-metric-card">
+              <span class="metric-label">Storage Disk</span>
+              <span id="metric-disk" class="metric-value">68.4%</span>
+              <div class="metric-chart-bar"><div id="chart-disk" class="metric-chart-fill" style="width:68.4%"></div></div>
+              <span class="metric-trend">HDD / SSD Array</span>
+            </div>
+            <div class="stat-metric-card">
+              <span class="metric-label">Net Latency</span>
+              <span id="metric-net" class="metric-value">—</span>
+              <div class="metric-chart-bar"><div id="chart-net" class="metric-chart-fill"></div></div>
+              <span class="metric-trend" id="trend-net">Pinging...</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- KEY & ACCOUNT VALIDATOR -->
+        <section class="cyber-panel panel-cyan" aria-labelledby="validator-title">
+          <div class="panel-header">
+            <h2 id="validator-title" class="panel-title">KEY &amp; ACCOUNT VALIDATOR</h2>
+            <span class="panel-badge">SECURE CHANNEL</span>
+          </div>
+
+          <form id="validator-form" autocomplete="off" novalidate>
+            <div class="validator-row">
+              <div class="form-group">
+                <label class="form-label" for="tiktok-acc">
+                  <span class="label-icon">◈</span> TikTok Account
+                </label>
+                <input
+                  type="text"
+                  id="tiktok-acc"
+                  class="cyber-input"
+                  placeholder="@username"
+                  maxlength="50"
+                  spellcheck="false"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="license-key">
+                  <span class="label-icon">◈</span> License Key
+                </label>
+                <input
+                  type="text"
+                  id="license-key"
+                  class="cyber-input"
+                  placeholder="TDAZ-XXXX-XXXX-XXXX"
+                  maxlength="24"
+                  spellcheck="false"
+                  required
+                />
+              </div>
+            </div>
+
+            <button type="submit" class="btn-cyber" id="verify-btn">
+              ▶ VERIFY DATA SEQUENCE
+            </button>
+          </form>
+
+          <div id="verify-status" class="validator-status" role="status" aria-live="polite"></div>
+        </section>
+
+        <!-- NETWORK STATS -->
+        <section class="cyber-panel network-panel" aria-labelledby="network-title">
+          <div class="panel-header">
+            <h2 id="network-title" class="panel-title">NETWORK MONITOR</h2>
+            <span class="panel-badge">LIVE</span>
+          </div>
+          <div class="network-grid">
+            <div class="net-stat">
+              <span class="net-stat-label">Upload Speed</span>
+              <span class="net-stat-value" id="net-up">—</span>
+            </div>
+            <div class="net-stat">
+              <span class="net-stat-label">Download Speed</span>
+              <span class="net-stat-value" id="net-down">—</span>
+            </div>
+            <div class="net-stat">
+              <span class="net-stat-label">Active Sessions</span>
+              <span class="net-stat-value" id="net-sessions">—</span>
+            </div>
+            <div class="net-stat">
+              <span class="net-stat-label">Firewall Status</span>
+              <span class="net-stat-value" id="net-fw" style="color:var(--neon-green);font-size:.85rem;">ACTIVE</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- LICENSE KEY REGISTRY -->
+        <section class="cyber-panel panel-purple" aria-labelledby="key-registry-title">
+          <div class="panel-header">
+            <h2 id="key-registry-title" class="panel-title">LICENSE KEY REGISTRY</h2>
+            <span class="panel-badge" id="registry-badge">SECURE LOCKED</span>
+          </div>
+
+          <!-- Locked view -->
+          <div id="registry-locked-view" class="registry-locked-view">
+            <div class="lock-icon-wrap">
+              <span class="lock-icon">🔒</span>
+            </div>
+            <div class="lock-text">DATABASE ENCRYPTED</div>
+            <div class="lock-input-group">
+              <input type="password" id="registry-decrypt-pass" class="cyber-input" placeholder="Mã giải mã..." autocomplete="new-password" />
+              <button type="button" id="registry-decrypt-btn" class="btn-cyber-decrypt">DECRYPT</button>
+            </div>
+            <div id="registry-decrypt-error" class="decrypt-error-msg"></div>
+          </div>
+
+          <!-- Unlocked view -->
+          <div id="registry-unlocked-view" class="registry-unlocked-view" style="display: none;">
+            <div class="registry-controls">
+              <input type="text" id="registry-search" class="cyber-input" placeholder="Lọc key..." autocomplete="off" spellcheck="false" />
+              <div class="registry-filters">
+                <button type="button" class="filter-btn active" data-filter="all">ALL</button>
+                <button type="button" class="filter-btn" data-filter="ready">READY</button>
+                <button type="button" class="filter-btn" data-filter="used">USED</button>
+              </div>
+            </div>
+            <div class="registry-grid-wrapper">
+              <div class="registry-grid" id="registry-grid">
+                <!-- Dynanmic keys loaded from keys.js and localStorage -->
+              </div>
+            </div>
+            <div class="registry-tip">
+              <span>* Click vào key để sao chép nhanh vào ô xác nhận.</span>
+            </div>
+          </div>
+        </section>
+
+      </div><!-- /LEFT COLUMN -->
+
+      <!-- RIGHT COLUMN: TERMINAL -->
+      <section class="cyber-panel" aria-labelledby="terminal-title" style="height:fit-content; position: sticky; top: 20px;">
+        <div class="panel-header">
+          <h2 id="terminal-title" class="panel-title">CONSOLE LOG</h2>
+          <button id="clear-log-btn" class="sound-toggle-btn" style="font-size:0.65rem; padding:4px 10px;">CLEAR</button>
+        </div>
+        <div id="terminal" class="terminal-window" aria-live="polite" aria-label="System console log">
+          <div class="terminal-line">
+            <span class="sys-tag">[SYS]</span>
+            <span class="info-tag">Core online. Init sequence complete.</span>
+          </div>
+          <div class="terminal-line">
+            <span class="sys-tag">[SYS]</span>
+            <span class="info-tag">Security layer active. Monitoring started.</span>
+          </div>
+          <div class="terminal-caret"></div>
+          <div class="terminal-input-line">
+            <span class="terminal-prompt">&gt;_</span>
+            <input type="text" id="terminal-cmd-input" placeholder="Nhập lệnh /help..." autocomplete="off" spellcheck="false" />
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /CONTENT GRID -->
+  </main>
+
+  <!-- ─── VERIFICATION OVERLAY (MODAL) ───────────────────────────────── -->
+  <div id="verification-overlay" class="verify-modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="verify-modal-card">
+      <div class="verify-modal-header">
+        <div class="verify-modal-badge">DATA SEQUENCE SECURE COMPARATOR</div>
+        <h3 id="modal-title" class="verify-modal-title">ĐANG TIẾN HÀNH XÁC MINH...</h3>
+      </div>
+      <div class="verify-modal-body">
+        <div class="verify-progress-bar">
+          <div id="verify-progress-fill" class="verify-progress-fill"></div>
+        </div>
+        <div class="verify-progress-percentage" id="verify-percentage">0%</div>
+        <div class="verify-step-logs" id="verify-step-logs">
+          <!-- Dynamic verification logs here -->
+        </div>
+      </div>
+      <div class="verify-modal-footer" id="verify-modal-footer" style="display: none;">
+        <button type="button" id="close-modal-btn" class="btn-modal-dismiss success">
+          <span class="btn-icon">✓</span>
+          <span class="btn-text">XÁC NHẬN</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── DESIGNER CREDIT BADGE ──────────────────────────────────────── -->
+  <div class="designer-badge" id="duc-anh-badge">
+    <div class="badge-dot"></div>
+    <span>Web by Duc Anh</span>
+  </div>
+
+</body>
+</html>
