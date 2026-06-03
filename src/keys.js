@@ -1,24 +1,63 @@
-// 50 predefined license keys for TDA Z Dashboard validation
-export const predefinedKeys = [
-  "TDAZ-A1B2-C3D4-E5F6", "TDAZ-G7H8-I9J0-K1L2", "TDAZ-M3N4-O5P6-Q7R8", "TDAZ-S9T0-U1V2-W3X4", "TDAZ-Y5Z6-A7B8-C9D0",
-  "TDAZ-E1F2-G3H4-I5J6", "TDAZ-K7L8-M9N0-O1P2", "TDAZ-Q3R4-S5T6-U7V8", "TDAZ-W9X0-Y1Z2-A3B4", "TDAZ-C5D6-E7F8-G9H0",
-  "TDAZ-I1J2-K3L4-M5N6", "TDAZ-O7P8-Q9R0-S1T2", "TDAZ-U3V4-W5X6-Y7Z8", "TDAZ-A9B0-C1D2-E3F4", "TDAZ-G5H6-I7J8-K9L0",
-  "TDAZ-M1N2-O3P4-Q5R6", "TDAZ-S7T8-U9V0-W1X2", "TDAZ-Y3Z4-A5B6-C7D8", "TDAZ-E9F0-G1H2-I3J4", "TDAZ-K5L6-M7N8-O9P0",
-  "TDAZ-Q1R2-S3T4-U5V6", "TDAZ-W7X8-Y9Z0-A1B2", "TDAZ-C3D4-E5F6-G7H8", "TDAZ-I9J0-K1L2-M3N4", "TDAZ-O5P6-Q7R8-S9T0",
-  "TDAZ-U1V2-W3X4-Y5Z6", "TDAZ-A7B8-C9D0-E1F2", "TDAZ-G3H4-I5J6-K7L8", "TDAZ-M9N0-O1P2-Q3R4", "TDAZ-S5T6-U7V8-W9X0",
-  "TDAZ-Y1Z2-A3B4-C5D6", "TDAZ-E7F8-G9H0-I1J2", "TDAZ-K3L4-M5N6-O7P8", "TDAZ-Q9R0-S1T2-U3V4", "TDAZ-W5X6-Y7Z8-A9B0",
-  "TDAZ-C1D2-E3F4-G5H6", "TDAZ-I7J8-K9L0-M1N2", "TDAZ-O3P4-Q5R6-S7T8", "TDAZ-U9V0-W1X2-Y3Z4", "TDAZ-A5B6-C7D8-E9F0",
-  "TDAZ-G1H2-I3J4-K5L6", "TDAZ-M7N8-O9P0-Q1R2", "TDAZ-S3T4-U5V6-W7X8", "TDAZ-Y9Z0-A1B2-C3D4", "TDAZ-E5F6-G7H8-I9J0",
-  "TDAZ-K1L2-M3N4-O5P6", "TDAZ-Q7R8-S9T0-U1V2", "TDAZ-W3X4-Y5Z6-A7B8", "TDAZ-C9D0-E1F2-G3H4", "TDAZ-I5J6-K7L8-M9N0"
+// ═══════════════════════════════════════════════════════════
+//  TDA Z — VALID KEYS (50 keys, ZEV-XXX-XXX format)
+//  Single-use: localStorage tracks consumed keys.
+// ═══════════════════════════════════════════════════════════
+export const VALID_KEYS = [
+  'ZEV-A1B-C2D', 'ZEV-E3F-G4H', 'ZEV-I5J-K6L', 'ZEV-M7N-O8P', 'ZEV-Q9R-S0T',
+  'ZEV-U1V-W2X', 'ZEV-Y3Z-A4B', 'ZEV-C5D-E6F', 'ZEV-G7H-I8J', 'ZEV-K9L-M0N',
+  'ZEV-O1P-Q2R', 'ZEV-S3T-U4V', 'ZEV-W5X-Y6Z', 'ZEV-A7B-C8D', 'ZEV-E9F-G0H',
+  'ZEV-I1J-K2L', 'ZEV-M3N-O4P', 'ZEV-Q5R-S6T', 'ZEV-U7V-W8X', 'ZEV-Y9Z-A0B',
+  'ZEV-C1D-E2F', 'ZEV-G3H-I4J', 'ZEV-K5L-M6N', 'ZEV-O7P-Q8R', 'ZEV-S9T-U0V',
+  'ZEV-W1X-Y2Z', 'ZEV-A3B-C4D', 'ZEV-E5F-G6H', 'ZEV-I7J-K8L', 'ZEV-M9N-O0P',
+  'ZEV-Q1R-S2T', 'ZEV-U3V-W4X', 'ZEV-Y5Z-A6B', 'ZEV-C7D-E8F', 'ZEV-G9H-I0J',
+  'ZEV-K1L-M2N', 'ZEV-O3P-Q4R', 'ZEV-S5T-U6V', 'ZEV-W7X-Y8Z', 'ZEV-A9B-C0D',
+  'ZEV-E1F-G2H', 'ZEV-I3J-K4L', 'ZEV-M5N-O6P', 'ZEV-Q7R-S8T', 'ZEV-U9V-W0X',
+  'ZEV-Y1Z-A2B', 'ZEV-C3D-E4F', 'ZEV-G5H-I6J', 'ZEV-K7L-M8N', 'ZEV-O9P-Q0R'
 ];
 
+const USED_KEYS_LS = 'tdaz_used_keys_v3';
+
 /**
- * Validates whether a key is authorized
- * @param {string} key 
- * @returns {boolean}
+ * Returns the Set of already-used keys from localStorage.
  */
-export function isValidKey(key) {
-  if (!key) return false;
-  const formattedKey = key.trim().toUpperCase();
-  return predefinedKeys.includes(formattedKey);
+export function getUsedKeys() {
+  try {
+    const raw = localStorage.getItem(USED_KEYS_LS);
+    return raw ? new Set(JSON.parse(raw)) : new Set();
+  } catch { return new Set(); }
+}
+
+/**
+ * Marks a key as used in localStorage.
+ * @param {string} key
+ */
+export function markKeyUsed(key) {
+  const used = getUsedKeys();
+  used.add(key.toUpperCase());
+  localStorage.setItem(USED_KEYS_LS, JSON.stringify([...used]));
+}
+
+/**
+ * Checks if a key is valid AND has not been used yet.
+ * @param {string} key
+ * @returns {{ ok: boolean, reason: string }}
+ */
+export function validateKey(key) {
+  const normalized = key.trim().toUpperCase();
+  if (!VALID_KEYS.includes(normalized)) {
+    return { ok: false, reason: 'Key không hợp lệ hoặc không tồn tại.' };
+  }
+  const used = getUsedKeys();
+  if (used.has(normalized)) {
+    return { ok: false, reason: 'Key này đã được sử dụng và không còn hiệu lực.' };
+  }
+  return { ok: true, reason: 'Key hợp lệ.' };
+}
+
+/**
+ * Returns count of remaining (unused) valid keys.
+ */
+export function getRemainingCount() {
+  const used = getUsedKeys();
+  return VALID_KEYS.filter(k => !used.has(k)).length;
 }

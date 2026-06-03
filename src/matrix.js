@@ -1,75 +1,118 @@
-// Matrix rain animation inside canvas with a purple/cyan cyberpunk palette.
-let canvas = null;
-let ctx = null;
-let animationFrameId = null;
-
-// Character set (Cyber Monospace-like symbols)
-const katakana = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ*+-<>#%";
-const alphabet = katakana.split("");
-
-let fontSize = 16;
-let columns = 0;
-let rainDrops = [];
-
-export function initMatrixRain(canvasId) {
-  canvas = document.getElementById(canvasId);
+// ═══════════════════════════════════════════════════════════
+//  TDA Z — PARTICLE CANVAS (Hacker floating particles)
+// ═══════════════════════════════════════════════════════════
+export function initParticles(canvasId = 'particle-canvas') {
+  const canvas = document.getElementById(canvasId);
   if (!canvas) return;
 
-  ctx = canvas.getContext("2d");
-  
-  resizeCanvas();
-  window.addEventListener("resize", resizeCanvas);
+  const ctx = canvas.getContext('2d');
+  let W, H, particles;
+  const COUNT = 60;
 
-  animate();
+  const resize = () => {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  };
+
+  const randBetween = (a, b) => a + Math.random() * (b - a);
+
+  const CHARS = '01アイウエオカキクケコZXV@#$%&TDA';
+
+  class Particle {
+    constructor() { this.reset(); }
+    reset() {
+      this.x  = randBetween(0, W);
+      this.y  = randBetween(-H, 0);
+      this.vy = randBetween(0.2, 0.9);
+      this.vx = randBetween(-0.15, 0.15);
+      this.size = randBetween(9, 13);
+      this.alpha = randBetween(0.04, 0.14);
+      this.char  = CHARS[Math.floor(Math.random() * CHARS.length)];
+      this.color = Math.random() > 0.6
+        ? `rgba(0,245,255,${this.alpha})`
+        : `rgba(184,74,255,${this.alpha})`;
+      this.life = 0;
+      this.maxLife = randBetween(150, 400);
+    }
+    update() {
+      this.x += this.vx;
+      this.y += this.vy;
+      this.life++;
+      if (this.y > H + 20 || this.life > this.maxLife) this.reset();
+      // Occasionally change character
+      if (Math.random() < 0.008) this.char = CHARS[Math.floor(Math.random() * CHARS.length)];
+    }
+    draw() {
+      ctx.fillStyle = this.color;
+      ctx.font = `${this.size}px 'Space Mono', monospace`;
+      ctx.fillText(this.char, this.x, this.y);
+    }
+  }
+
+  const init = () => {
+    resize();
+    particles = Array.from({ length: COUNT }, () => new Particle());
+    // Scatter initial y positions
+    particles.forEach(p => { p.y = randBetween(0, H); });
+  };
+
+  const frame = () => {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(frame);
+  };
+
+  window.addEventListener('resize', () => { resize(); });
+  init();
+  frame();
 }
 
-function resizeCanvas() {
+// ═══════════════════════════════════════════════════════════
+//  TDA Z — MATRIX RAIN CANVAS (for dashboard)
+// ═══════════════════════════════════════════════════════════
+export function initMatrix(canvasId = 'matrix-canvas') {
+  const canvas = document.getElementById(canvasId);
   if (!canvas) return;
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-  
-  columns = Math.floor(canvas.width / fontSize) + 1;
-  rainDrops = [];
-  for (let x = 0; x < columns; x++) {
-    // Randomize initial heights
-    rainDrops[x] = Math.random() * -100;
-  }
-}
 
-function animate() {
-  if (!ctx || !canvas) return;
+  const ctx = canvas.getContext('2d');
+  const FONT_SIZE = 13;
+  let W, H, cols, drops;
 
-  // Semitransparent black background to produce fading trail
-  ctx.fillStyle = "rgba(10, 6, 18, 0.08)";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const CHARS = 'アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEFZ@#%&';
 
-  for (let i = 0; i < rainDrops.length; i++) {
-    const text = alphabet[Math.floor(Math.random() * alphabet.length)];
-    
-    // Gradient coloring: first char is cyan, rest are purple shades
-    if (Math.random() > 0.95) {
-      ctx.fillStyle = "#00f2fe"; // bright cyan highlight
-    } else {
-      ctx.fillStyle = "rgba(186, 85, 211, 0.8)"; // neon purple
+  const resize = () => {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    cols = Math.floor(W / FONT_SIZE);
+    drops = Array(cols).fill(0).map(() => Math.random() * -100);
+  };
+
+  const frame = () => {
+    ctx.fillStyle = 'rgba(5,4,16,0.06)';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.font = `${FONT_SIZE}px 'Space Mono', monospace`;
+
+    for (let i = 0; i < cols; i++) {
+      const char = CHARS[Math.floor(Math.random() * CHARS.length)];
+      const x = i * FONT_SIZE;
+      const y = drops[i] * FONT_SIZE;
+
+      // Lead char slightly brighter
+      ctx.fillStyle = `rgba(0,245,255,0.6)`;
+      ctx.fillText(char, x, y);
+
+      // Trail
+      ctx.fillStyle = `rgba(0,245,255,0.055)`;
+      ctx.fillText(char, x, y);
+
+      if (y > H && Math.random() > 0.975) drops[i] = 0;
+      drops[i] += 0.5;
     }
+    requestAnimationFrame(frame);
+  };
 
-    ctx.font = fontSize + "px monospace";
-    ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
-
-    // Send drop back to top after it exits window with randomized delay
-    if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-      rainDrops[i] = 0;
-    }
-    
-    rainDrops[i] += 0.55; // slower matrix animation as requested
-  }
-
-  animationFrameId = requestAnimationFrame(animate);
-}
-
-export function stopMatrixRain() {
-  if (animationFrameId) {
-    cancelAnimationFrame(animationFrameId);
-  }
-  window.removeEventListener("resize", resizeCanvas);
+  window.addEventListener('resize', resize);
+  resize();
+  frame();
 }
